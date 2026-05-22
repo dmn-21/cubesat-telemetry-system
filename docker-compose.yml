@@ -1,0 +1,50 @@
+services:
+
+  postgres:
+    image: postgres:16
+    restart: always
+    container_name: telemetry-postgres
+
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: 123
+      POSTGRES_DB: telemetry
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./init:/docker-entrypoint-initdb.d
+
+  flask:
+    build: .
+    restart: always
+    container_name: telemetry-flask
+
+    ports:
+      - "5000:5000"
+
+    volumes:
+      - ./:/app
+
+    depends_on:
+      - postgres
+
+  grafana:
+    image: grafana/grafana
+    restart: always
+    container_name: telemetry-grafana
+
+    ports:
+      - "3000:3000"
+
+    volumes:
+      - grafana-data:/var/lib/grafana
+
+    depends_on:
+      - postgres
+
+volumes:
+  postgres-data:
+  grafana-data:
